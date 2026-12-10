@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>מחירי הובלה · Unicargo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
+<style>
+/* A company tool: one slate header band, a container-red accent, white sheets; Assistant for Hebrew. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#12171c);--sheet:light-dark(#fff,#1b2229);--ink:light-dark(#18212b,#e8edf2);--muted:light-dark(#5b6773,#9aa7b3);--line:light-dark(#dde2e7,#2c3640);--band:#1d2b36;--accent:#c8452c;--accent-ink:#fff;--ok:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Assistant",system-ui,Arial,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--band);color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px}
+.brand i{display:inline-block;width:22px;height:14px;background:var(--accent);border-radius:2px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.who{margin-inline-start:auto;display:flex;align-items:center;gap:12px;font-size:15px}
+.who[hidden]{display:none}
+.btn{border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:700;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor;font-weight:600}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:focus-visible,input:focus-visible,.tab:focus-visible{outline:3px solid #f5a524;outline-offset:2px}
+.btn[disabled]{opacity:.55;cursor:default}
+.login{display:grid;place-items:start center;padding:clamp(32px,8vw,96px) 16px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:28px;width:min(420px,100%);box-shadow:0 10px 30px rgba(16,24,40,.08)}
+.card h1{margin:0 0 6px;font-size:32px;line-height:1.1}
+.card p{margin:0 0 20px;color:var(--muted)}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-weight:600;font-size:15px}
+.field input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 12px;min-height:44px;font-size:16px;direction:ltr;text-align:right}
+.msg{min-height:24px;font-size:15px;margin:4px 0 12px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.card .btn{width:100%}
+.fine{font-size:13px;color:var(--muted);margin-top:16px}
+.app{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 40px}
+.app[hidden],.login[hidden],.pane[hidden]{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.tab[aria-selected=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.stamp{margin-inline-start:auto;color:var(--muted);font-size:14px}
+.frame-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:420px;position:relative}
+.frame-wrap iframe{display:block;width:100%;border:0;height:900px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#5b6773;background:#fff;padding:20px;text-align:center}
+.loading[hidden]{display:none}
+.admin{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px)}
+.admin h2{margin:0 0 4px;font-size:26px;line-height:1.15}
+.admin .sub{color:var(--muted);margin:0 0 18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px 18px}
+.boards{display:flex;flex-wrap:wrap;gap:10px 18px;margin:6px 0 14px}
+.boards label{display:flex;align-items:center;gap:8px;min-height:36px}
+.boards input,.chk{width:20px;height:20px}
+.pw{display:flex;gap:8px}.pw input{flex:1}
+table.users{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+.users th,.users td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:start;vertical-align:middle}
+.users th{font-size:13px;color:var(--muted);font-weight:600}
+.users td.act{white-space:nowrap}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:13px;margin:2px 0 2px 4px}
+.off{color:var(--muted)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.formbox{border:1px solid var(--line);border-radius:10px;padding:16px;margin:18px 0;background:var(--bg)}
+.formbox h3{margin:0 0 12px;font-size:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.warn{background:light-dark(#fff4e5,#3a2a12);border:1px solid light-dark(#f5c27a,#7a5a20);border-radius:8px;padding:10px 12px;margin:10px 0}
+.warn[hidden]{display:none}
+.confirm{display:inline-flex;gap:6px;align-items:center}
+details.formbox summary{cursor:pointer;font-weight:700;font-size:18px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i aria-hidden="true"></i>מחירי הובלה · היסטוריה</div>
+  <div class="who" id="who" hidden><span id="who-name"></span><button class="btn ghost small" id="logout" type="button">יציאה</button></div>
+</header>
+
+<main id="login" class="login">
+  <form class="card" id="login-form" autocomplete="on">
+    <h1>כניסה</h1>
+    <p>לוחות היסטוריית המחירים של Unicargo. הגישה למשתמשים שהוגדרו בלבד.</p>
+    <div class="field"><label for="u">שם משתמש</label><input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="field"><label for="p">סיסמה</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
+    <div class="msg" id="login-msg" role="status"></div>
+    <button class="btn" id="login-btn" type="submit">כניסה</button>
+    <div class="fine">שכחת סיסמה? פנה למנהל הפורטל.</div>
+  </form>
+</main>
+
+<main id="app" class="app" hidden>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="לוחות"></nav>
+  <section class="pane" id="pane-board">
+    <div class="frame-wrap"><div class="loading" id="loading">טוען את הלוח…</div><iframe id="frame" title="לוח מחירים"></iframe></div>
+  </section>
+
+  <section class="pane admin" id="pane-admin" hidden>
+    <h2>ניהול משתמשים</h2>
+    <p class="sub">כל שינוי נשמר באתר ונכנס לתוקף תוך כדקה. הסיסמאות לא נשמרות בשום מקום, לכן העתק סיסמה חדשה לפני השמירה ושלח אותה למשתמש.</p>
+    <div class="warn" id="no-token" hidden>כדי לשמור שינויים צריך פעם אחת להדביק טוקן GitHub ב"הגדרות" למטה.</div>
+    <form class="formbox" id="uform" autocomplete="off">
+      <h3 id="uform-title">משתמש חדש</h3>
+      <div class="grid2">
+        <div class="field"><label for="f-name">שם מלא</label><input id="f-name" required style="direction:rtl;text-align:right"></div>
+        <div class="field"><label for="f-user">שם משתמש (אנגלית, ספרות, נקודה)</label><input id="f-user" required autocapitalize="none" spellcheck="false"></div>
+        <div class="field"><label for="f-pass" id="f-pass-label">סיסמה</label><div class="pw"><input id="f-pass" autocomplete="new-password"><button class="btn ghost small" type="button" id="gen">צור</button><button class="btn ghost small" type="button" id="copy">העתק</button></div></div>
+      </div>
+      <div class="boards" id="f-boards" role="group" aria-label="לוחות מותרים"></div>
+      <label class="row" style="margin-bottom:12px"><input type="checkbox" class="chk" id="f-active" checked> גישה פעילה</label>
+      <div class="msg" id="f-msg" role="status"></div>
+      <div class="row"><button class="btn" type="submit" id="f-save">שמור</button><button class="btn ghost" type="button" id="f-cancel">ניקוי</button></div>
+    </form>
+    <table class="users stack" id="utable">
+      <thead><tr><th>שם</th><th>שם משתמש</th><th>לוחות</th><th>סטטוס</th><th>עודכן</th><th></th></tr></thead>
+      <tbody id="ubody"></tbody>
+    </table>
+    <details class="formbox" id="settings">
+      <summary>הגדרות</summary>
+      <div class="grid2" style="margin-top:14px">
+        <form id="tform" autocomplete="off">
+          <div class="field"><label for="t-token">טוקן GitHub לשמירת שינויים</label><input id="t-token" type="password" placeholder="github_pat_…" autocomplete="off"></div>
+          <div class="fine" style="margin:-6px 0 12px">Fine-grained token עם הרשאת Contents: Read and write למאגר של האתר בלבד. נשמר מוצפן בסיסמת המנהל.</div>
+          <button class="btn small" type="submit">שמור טוקן</button>
+        </form>
+        <form id="aform" autocomplete="off">
+          <div class="field"><label for="a-pass">סיסמת מנהל חדשה</label><div class="pw"><input id="a-pass" autocomplete="new-password"><button class="btn ghost small" type="button" id="a-gen">צור</button></div></div>
+          <button class="btn small" type="submit">החלף סיסמת מנהל</button>
+        </form>
+      </div>
+      <div class="msg" id="s-msg" role="status"></div>
+    </details>
+  </section>
+</main>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const ORDER = ['air', 'lcl', 'fcl'];
+const ITER = 310000;
+const te = new TextEncoder(), td = new TextDecoder();
+const S = '</scr' + 'ipt>';
+
+// ---------- crypto (Web Crypto: PBKDF2-SHA256, AES-256-GCM, RSA-OAEP-256) ----------
+const toB64 = (u8) => { let s = ''; const a = new Uint8Array(u8); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const rand = (n) => crypto.getRandomValues(new Uint8Array(n));
+async function sha256hex(s) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(s))); return [...h].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+const userId = (u) => sha256hex('ucp:' + u.trim().toLowerCase());
+async function kekFrom(password, saltB64, iter) {
+  const base = await crypto.subtle.importKey('raw', te.encode(password), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: fromB64(saltB64), iterations: iter}, base, 256));
+}
+const aes = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function seal(raw, bytes) { const iv = rand(12); const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await aes(raw), bytes); return {iv: toB64(iv), ct: toB64(new Uint8Array(ct))}; }
+async function open(raw, box) { return new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: fromB64(box.iv)}, await aes(raw), fromB64(box.ct))); }
+async function gunzip(u8) { const st = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip')); return await new Response(st).text(); }
+async function rsaSeal(spkiB64, bytes) {
+  const k = await crypto.subtle.importKey('spki', fromB64(spkiB64), {name: 'RSA-OAEP', hash: 'SHA-256'}, false, ['encrypt']);
+  return toB64(new Uint8Array(await crypto.subtle.encrypt({name: 'RSA-OAEP'}, k, bytes)));
+}
+async function getJSON(path) {
+  const r = await fetch(path + '?t=' + Date.now(), {cache: 'no-store'});
+  if (!r.ok) throw new Error(path + ' ' + r.status);
+  return r.json();
+}
+
+// ---------- session ----------
+let session = null;     // {name, keys: {board: Uint8Array}, admin: {ak, user}}
+let BOARDS = null, CONFIG = null, DATA = {};
+const plain = {};
+function fmtStamp(s) {
+  if (!s) return '';
+  const p2 = (n) => String(n).padStart(2, '0');
+  if (/Z$|[+-]\d\d:\d\d$/.test(s)) { const d = new Date(s); if (!isNaN(d)) return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+  const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(s); return m ? `${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]}` : s;
+}
+
+async function login(username, password) {
+  const users = (await getJSON('users.json')).users || [];
+  const id = await userId(username);
+  const u = users.find((x) => x.id === id);
+  if (!u) { await kekFrom(password, toB64(rand(16)), ITER); return null; }
+  const kek = await kekFrom(password, u.s, u.i);
+  let name;
+  try { name = td.decode(await open(kek, u.n)); } catch (e) { return null; }
+  const keys = {};
+  for (const [b, box] of Object.entries(u.w || {})) { try { keys[b] = await open(kek, box); } catch (e) { /* skip */ } }
+  const s = {name, keys, admin: null};
+  if (u.a) s.admin = {ak: await open(kek, u.a)};
+  return s;
+}
+
+$('#login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = $('#login-msg'), btn = $('#login-btn');
+  msg.className = 'msg'; msg.textContent = 'בודק…'; btn.disabled = true;
+  try {
+    const s = await login($('#u').value, $('#p').value);
+    if (!s || (!Object.keys(s.keys).length && !s.admin)) { msg.className = 'msg bad'; msg.textContent = s ? 'למשתמש הזה עוד לא הוגדרו לוחות.' : 'שם משתמש או סיסמה שגויים.'; return; }
+    $('#p').value = ''; msg.textContent = 'טוען…';
+    [BOARDS, CONFIG] = await Promise.all([getJSON('boards.json'), getJSON('config.json')]);
+    if (s.admin) await loadAdmin(s);
+    try { localStorage.setItem('ucp-user', $('#u').value.trim()); } catch (er) { /* no storage */ }
+    msg.textContent = '';
+    enter(s);
+  } catch (er) {
+    msg.className = 'msg bad'; msg.textContent = 'הכניסה נכשלה. בדוק את החיבור ונסה שוב; בדפדפן ישן נסה Chrome, Edge או Safari מעודכנים.';
+  } finally { btn.disabled = false; }
+});
+try { const last = localStorage.getItem('ucp-user'); if (last) $('#u').value = last; } catch (e) { /* no storage */ }
+
+$('#logout').addEventListener('click', () => {
+  session = null; A = null; DATA = {}; for (const k of Object.keys(plain)) delete plain[k];
+  $('#frame').removeAttribute('srcdoc'); $('#app').hidden = true; $('#who').hidden = true; $('#login').hidden = false;
+});
+
+// ---------- dashboards ----------
+let current = null;
+function enter(s) {
+  session = s;
+  $('#login').hidden = true; $('#app').hidden = false; $('#who').hidden = false;
+  $('#who-name').textContent = s.name + (s.admin ? ' · מנהל' : '');
+  const tabs = $('#tabs'); tabs.textContent = '';
+  const items = ORDER.filter((b) => s.keys[b] && BOARDS[b]).map((b) => [b, BOARDS[b].title]);
+  if (s.admin) items.push(['admin', 'ניהול משתמשים']);
+  for (const [b, label] of items) {
+    const t = document.createElement('button');
+    t.className = 'tab'; t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.b = b; t.textContent = label;
+    t.addEventListener('click', () => show(b));
+    tabs.appendChild(t);
+  }
+  const st = document.createElement('span'); st.className = 'stamp'; st.id = 'stamp'; tabs.appendChild(st);
+  const want = location.hash.slice(1);
+  show(items.some(([b]) => b === want) ? want : (items[0] || [null])[0]);
+}
+
+async function boardData(b) {
+  if (plain[b]) return plain[b];
+  const box = DATA[b] || (DATA[b] = await getJSON('data/' + b + '.json'));
+  plain[b] = JSON.parse(await gunzip(await open(session.keys[b], box)));
+  return plain[b];
+}
+
+function show(b) {
+  current = b;
+  for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.b === b));
+  try { if (location.hash.slice(1) !== b) history.replaceState(null, '', '#' + b); } catch (e) { /* ignore */ }
+  const isAdmin = b === 'admin';
+  $('#pane-admin').hidden = !isAdmin; $('#pane-board').hidden = isAdmin; $('#stamp').textContent = '';
+  if (isAdmin) { renderAdmin(); return; }
+  $('#loading').hidden = false; $('#loading').textContent = 'טוען את הלוח…';
+  boardData(b).then(() => {
+    if (current !== b) return;
+    $('#stamp').textContent = DATA[b] && DATA[b].updated ? 'עודכן: ' + fmtStamp(DATA[b].updated) : '';
+    $('#frame').srcdoc = frameDoc(b);
+  }).catch(() => { if (current === b) $('#loading').textContent = 'לא הצלחתי לפתוח את הנתונים של הלוח הזה. ייתכן שהאתר עודכן ממש עכשיו: צא והיכנס שוב.'; });
+}
+
+function frameDoc(b) {
+  const B = BOARDS[b], F = BOARDS._frame;
+  return '<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap">'
+    + '<style>' + F.css + B.css + '</style><body><div id="dash-root">' + B.body + '</div>'
+    + '<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js">' + S
+    + '<script>if(!window.d3)document.write(\'<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"><\\/script>\')' + S
+    + '<script>' + F.shim + S + '<script>' + B.calcs + S + '<script>' + B.draw + S + '<script>' + F.boot + S;
+}
+
+addEventListener('message', (e) => {
+  const fr = $('#frame');
+  if (!fr || e.source !== fr.contentWindow) return;
+  const m = e.data || {};
+  if (m.type === 'ready' && current && plain[current]) {
+    fr.contentWindow.postMessage({type: 'data', data: plain[current], params: BOARDS[current].params}, '*');
+    $('#loading').hidden = true;
+  } else if (m.type === 'h' && m.h > 100) {
+    fr.style.height = Math.min(m.h + 4, 20000) + 'px';
+  }
+});
+
+// ---------- admin ----------
+let A = null;   // {users: [...], token}
+async function loadAdmin(s) {
+  const box = await getJSON('admin.json');
+  A = JSON.parse(td.decode(await open(s.admin.ak, box)));
+  A.users = A.users || [];
+  // the admin opens every board
+  const me = A.users.find((u) => u.role === 'admin');
+  s.admin.user = me ? me.username : null;
+}
+
+function boardsBox(sel, lock) {
+  const box = $('#f-boards'); box.textContent = '';
+  for (const b of ORDER) {
+    const l = document.createElement('label'); const c = document.createElement('input');
+    c.type = 'checkbox'; c.value = b; c.checked = sel.includes(b); c.disabled = !!lock; l.append(c, ' ' + BOARDS[b].title); box.appendChild(l);
+  }
+}
+let editing = null;
+function resetForm() {
+  editing = null; $('#uform').reset(); $('#f-active').checked = true; $('#f-active').disabled = false; $('#f-user').disabled = false;
+  $('#uform-title').textContent = 'משתמש חדש'; $('#f-pass-label').textContent = 'סיסמה'; $('#f-msg').textContent = ''; $('#f-pass').type = 'text';
+  boardsBox([]);
+}
+function editUser(u) {
+  editing = u.username; $('#uform-title').textContent = 'עריכת ' + u.name;
+  $('#f-name').value = u.name; $('#f-user').value = u.username; $('#f-user').disabled = true; $('#f-pass').value = '';
+  $('#f-pass-label').textContent = 'סיסמה חדשה (ריק = ללא שינוי)'; $('#f-active').checked = u.active !== false;
+  const isAdm = u.role === 'admin'; $('#f-active').disabled = isAdm; boardsBox(u.boards, isAdm); $('#f-msg').textContent = '';
+  $('#uform').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function renderAdmin() {
+  if (!A) return;
+  if (!editing && !$('#f-boards').children.length) boardsBox([]);
+  $('#no-token').hidden = !!A.token;
+  const tb = $('#ubody'); tb.textContent = '';
+  const list = [...A.users].sort((a, b) => (a.role === 'admin' ? -1 : b.role === 'admin' ? 1 : a.name.localeCompare(b.name, 'he')));
+  for (const u of list) {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = u.name + (u.role === 'admin' ? ' (מנהל)' : '');
+    const c1 = tr.insertCell(); c1.className = 'ltr'; c1.textContent = u.username;
+    const c2 = tr.insertCell(); for (const b of ORDER) if (u.boards.includes(b)) { const s = document.createElement('span'); s.className = 'chip'; s.textContent = BOARDS[b].title; c2.appendChild(s); }
+    const c3 = tr.insertCell(); c3.textContent = u.active === false ? 'מושהה' : 'פעיל'; if (u.active === false) c3.className = 'off';
+    tr.insertCell().textContent = fmtStamp(u.updated);
+    const c5 = tr.insertCell(); c5.className = 'act';
+    if (u.role === 'admin') continue;
+    const ed = document.createElement('button'); ed.className = 'btn ghost small'; ed.type = 'button'; ed.textContent = 'עריכה'; ed.addEventListener('click', () => editUser(u));
+    const del = document.createElement('button'); del.className = 'btn ghost small'; del.type = 'button'; del.textContent = 'מחיקה';
+    del.addEventListener('click', () => {
+      const cf = document.createElement('span'); cf.className = 'confirm';
+      const yes = document.createElement('button'); yes.className = 'btn small'; yes.type = 'button'; yes.textContent = 'כן, למחוק';
+      const no = document.createElement('button'); no.className = 'btn ghost small'; no.type = 'button'; no.textContent = 'ביטול';
+      yes.addEventListener('click', () => commit(A.users.filter((x) => x.username !== u.username), u.active === false ? [] : u.boards, 'המשתמש נמחק', $('#f-msg')));
+      no.addEventListener('click', () => renderAdmin());
+      cf.append(yes, no); c5.textContent = ''; c5.appendChild(cf);
+    });
+    c5.append(ed, ' ', del);
+  }
+}
+
+const genPass = () => { const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; return [...rand(12)].map((x) => abc[x % abc.length]).join(''); };
+$('#gen').addEventListener('click', () => { $('#f-pass').value = genPass(); $('#f-pass').type = 'text'; });
+$('#a-gen').addEventListener('click', () => { $('#a-pass').value = genPass() + genPass().slice(0, 4); });
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#f-pass').value); $('#f-msg').className = 'msg ok'; $('#f-msg').textContent = 'הסיסמה הועתקה.'; }
+  catch (e) { $('#f-pass').select(); $('#f-msg').className = 'msg'; $('#f-msg').textContent = 'סמן את הסיסמה והעתק ידנית (Ctrl+C).'; }
+});
+$('#f-cancel').addEventListener('click', resetForm);
+
+$('#uform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!A) return;
+  const fm = $('#f-msg'); fm.className = 'msg bad';
+  const name = $('#f-name').value.trim(), username = $('#f-user').value.trim().toLowerCase(), pass = $('#f-pass').value;
+  const old = A.users.find((x) => x.username === username);
+  const isAdm = old && old.role === 'admin';
+  const boards = isAdm ? [...ORDER] : [...document.querySelectorAll('#f-boards input:checked')].map((c) => c.value);
+  const active = isAdm ? true : $('#f-active').checked;
+  if (!name) { fm.textContent = 'חסר שם.'; return; }
+  if (!/^[a-z0-9._-]{2,32}$/.test(username)) { fm.textContent = 'שם משתמש: 2–32 תווים, אנגלית, ספרות, נקודה, מקף.'; return; }
+  if (!boards.length) { fm.textContent = 'סמן לפחות לוח אחד.'; return; }
+  if (!editing && old) { fm.textContent = 'שם המשתמש כבר קיים.'; return; }
+  if ((!editing || pass) && pass.length < 8) { fm.textContent = 'סיסמה של 8 תווים לפחות.'; return; }
+  const now = new Date().toISOString();
+  const u = old ? {...old} : {username, id: await userId(username), created: now, iter: ITER, role: 'user'};
+  u.name = name; u.boards = boards; u.active = active; u.updated = now;
+  if (pass) { fm.className = 'msg'; fm.textContent = 'מחשב מפתח…'; u.salt = toB64(rand(16)); u.iter = ITER; u.kek = toB64(await kekFrom(pass, u.salt, u.iter)); }
+  // boards this person no longer opens get new keys, so a copy of the old key stops working
+  let rotate = [];
+  if (old && old.active !== false) rotate = old.boards.filter((b) => !active || !boards.includes(b));
+  const users = A.users.filter((x) => x.username !== username).concat([u]);
+  commit(users, rotate, editing ? 'השינויים נשמרו' : 'המשתמש נוסף', fm);
+});
+
+$('#tform').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const t = $('#t-token').value.trim();
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]+$/.test(t)) { $('#s-msg').className = 'msg bad'; $('#s-msg').textContent = 'זה לא נראה כמו טוקן GitHub.'; return; }
+  commit(A.users, [], 'הטוקן נשמר', $('#s-msg'), t);
+});
+$('#aform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const p = $('#a-pass').value;
+  if (p.length < 12) { $('#s-msg').className = 'msg bad'; $('#s-msg').textContent = 'סיסמת מנהל: 12 תווים לפחות.'; return; }
+  const users = A.users.map((u) => ({...u}));
+  const me = users.find((u) => u.role === 'admin');
+  $('#s-msg').className = 'msg'; $('#s-msg').textContent = 'מחשב מפתח…';
+  me.salt = toB64(rand(16)); me.iter = ITER; me.kek = toB64(await kekFrom(p, me.salt, me.iter)); me.updated = new Date().toISOString();
+  commit(users, [], 'סיסמת המנהל הוחלפה – מהכניסה הבאה משתמשים בחדשה', $('#s-msg'));
+});
+
+// ---------- saving: one commit to the site's repository through the GitHub API ----------
+async function gh(method, path, body, raw) {
+  const {owner, name} = CONFIG.repo;
+  const r = await fetch(`https://api.github.com/repos/${owner}/${name}${path}`, {
+    method, headers: {Authorization: 'Bearer ' + A.token, 'X-GitHub-Api-Version': '2022-11-28', Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json'},
+    body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) { const er = new Error('GitHub ' + r.status); er.status = r.status; throw er; }
+  return raw ? r.text() : r.json();
+}
+
+async function commit(users, rotate, okText, msgEl, newToken) {
+  msgEl.className = 'msg'; msgEl.textContent = 'שומר…';
+  const btns = [...document.querySelectorAll('#pane-admin button')]; btns.forEach((b) => { b.disabled = true; });
+  const prevToken = A.token;
+  if (newToken) A.token = newToken;
+  try {
+    if (!A.token) throw Object.assign(new Error('no token'), {status: 'token'});
+    for (let attempt = 0; ; attempt++) {
+      try { await commitOnce(users, rotate); break; }
+      catch (er) { if (er.status === 422 && attempt === 0) continue; throw er; }
+    }
+    A.users = users;
+    msgEl.className = 'msg ok'; msgEl.textContent = okText + '. האתר מתעדכן תוך כדקה.';
+    if (msgEl.id === 'f-msg') { const t = msgEl.textContent; resetForm(); $('#f-msg').className = 'msg ok'; $('#f-msg').textContent = t; }
+    $('#t-token').value = ''; $('#a-pass').value = '';
+    renderAdmin();
+  } catch (er) {
+    A.token = prevToken;
+    msgEl.className = 'msg bad';
+    msgEl.textContent = er.status === 'token' ? 'חסר טוקן GitHub: הדבק אותו ב"הגדרות".'
+      : er.status === 401 || er.status === 403 ? 'GitHub דחה את הטוקן (פג תוקף או בלי הרשאת כתיבה למאגר). צור טוקן חדש והדבק אותו ב"הגדרות".'
+      : 'השמירה נכשלה (' + (er.status || er.message) + '). נסה שוב בעוד רגע.';
+  } finally { btns.forEach((b) => { b.disabled = false; }); }
+}
+
+async function commitOnce(users, rotate) {
+  const {branch} = CONFIG.repo;
+  const ref = await gh('GET', '/git/ref/heads/' + branch);
+  const head = ref.object.sha;
+  const base = (await gh('GET', '/git/commits/' + head)).tree.sha;
+  const keys = {...session.keys};
+  const files = {};
+  if (rotate.length) {
+    for (const b of [...new Set(rotate)]) {
+      const box = JSON.parse(await gh('GET', '/contents/data/' + b + '.json?ref=' + head, null, true));
+      const bytes = await open(keys[b], box);
+      const nk = rand(32);
+      files['data/' + b + '.json'] = JSON.stringify({...box, ...(await seal(nk, bytes))});
+      keys[b] = nk;
+    }
+    const k64 = {}; for (const b of ORDER) if (keys[b]) k64[b] = toB64(keys[b]);
+    files['agent.json'] = JSON.stringify({alg: 'RSA-OAEP-256', keys: await rsaSeal(CONFIG.agent_pub, te.encode(JSON.stringify(k64))), updated: new Date().toISOString()});
+  }
+  const pub = [];
+  for (const u of users) {
+    if (u.active === false || !u.kek) continue;
+    const kek = fromB64(u.kek), w = {};
+    for (const b of (u.role === 'admin' ? ORDER : u.boards)) if (keys[b]) w[b] = await seal(kek, keys[b]);
+    const entry = {id: u.id, s: u.salt, i: u.iter, n: await seal(kek, te.encode(u.name)), w};
+    if (u.role === 'admin') entry.a = await seal(kek, session.admin.ak);
+    pub.push(entry);
+  }
+  files['users.json'] = JSON.stringify({v: 1, users: pub});
+  files['admin.json'] = JSON.stringify(await seal(session.admin.ak, te.encode(JSON.stringify({users, token: A.token, updated: new Date().toISOString()}))));
+  const tree = await gh('POST', '/git/trees', {base_tree: base, tree: Object.entries(files).map(([path, content]) => ({path, mode: '100644', type: 'blob', content}))});
+  const c = await gh('POST', '/git/commits', {message: 'Portal users updated', tree: tree.sha, parents: [head]});
+  await gh('PATCH', '/git/refs/heads/' + branch, {sha: c.sha, force: false});
+  // from now on this view uses the new keys and data
+  session.keys = keys;
+  for (const b of rotate) { delete DATA[b]; delete plain[b]; if (files['data/' + b + '.json']) DATA[b] = JSON.parse(files['data/' + b + '.json']); }
+}
+}
+</script>
+</body>
+</html>

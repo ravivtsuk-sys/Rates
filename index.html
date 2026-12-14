@@ -276,8 +276,36 @@ addEventListener('message', (e) => {
     $('#loading').hidden = true;
   } else if (m.type === 'h' && m.h > 100) {
     fr.style.height = Math.min(m.h + 4, 20000) + 'px';
+  } else if (m.type === 'download' && m.spec && Array.isArray(m.spec.rows)) {
+    saveXlsx(m.spec).catch(() => { $('#stamp').textContent = 'ההורדה נכשלה – בדוק את החיבור ונסה שוב.'; });
   }
 });
+
+// ---------- Excel files for the dashboards' download buttons ----------
+let xlsxLib = null;
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!xlsxLib) {
+    xlsxLib = loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js')
+      .catch(() => loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'))
+      .then(() => window.XLSX)
+      .catch((e) => { xlsxLib = null; throw e; });
+  }
+  return xlsxLib;
+}
+async function saveXlsx(spec) {
+  const X = await loadXlsx();
+  const head = spec.rows[0] || [];
+  const ws = X.utils.aoa_to_sheet([[String(spec.title || '')], []].concat(spec.rows));
+  ws['!cols'] = head.map((h, i) => ({wch: i === 0 ? 30 : Math.max(12, String(h).length + 2)}));
+  const wb = X.utils.book_new();
+  wb.Workbook = {Views: [{RTL: true}]};
+  X.utils.book_append_sheet(wb, ws, String(spec.sheet || 'Sheet1').slice(0, 31));
+  X.writeFile(wb, String(spec.filename || 'export.xlsx').replace(/[\\/:*?"<>|]+/g, ' '));
+}
 
 // ---------- admin ----------
 let A = null;   // {users: [...], token}

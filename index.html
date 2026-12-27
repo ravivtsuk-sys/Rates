@@ -90,6 +90,7 @@ details.formbox summary{cursor:pointer;font-weight:700;font-size:18px}
 
 <main id="app" class="app" hidden>
   <nav class="tabs" id="tabs" role="tablist" aria-label="לוחות"></nav>
+  <div class="msg" id="app-msg" role="status" hidden></div>
   <section class="pane" id="pane-board">
     <div class="frame-wrap"><div class="loading" id="loading">טוען את הלוח…</div><iframe id="frame" title="לוח מחירים"></iframe></div>
   </section>
@@ -136,7 +137,7 @@ details.formbox summary{cursor:pointer;font-weight:700;font-size:18px}
 <script>
 {
 const $ = (s) => document.querySelector(s);
-const ORDER = ['air', 'lcl', 'fcl'];
+const ORDER = ['air', 'lcl', 'fcl', 'fclx', 'lclx'];
 const ITER = 310000;
 const te = new TextEncoder(), td = new TextDecoder();
 const S = '</scr' + 'ipt>';
@@ -200,10 +201,11 @@ $('#login-form').addEventListener('submit', async (e) => {
     if (!s || (!Object.keys(s.keys).length && !s.admin)) { msg.className = 'msg bad'; msg.textContent = s ? 'למשתמש הזה עוד לא הוגדרו לוחות.' : 'שם משתמש או סיסמה שגויים.'; return; }
     $('#p').value = ''; msg.textContent = 'טוען…';
     [BOARDS, CONFIG] = await Promise.all([getJSON('boards.json'), getJSON('config.json')]);
-    if (s.admin) await loadAdmin(s);
+    if (s.admin) { await loadAdmin(s); await addMissingBoards(s); }
     try { localStorage.setItem('ucp-user', $('#u').value.trim()); } catch (er) { /* no storage */ }
     msg.textContent = '';
     enter(s);
+    if (s.notice) { const am = $('#app-msg'); am.className = 'msg ' + (s.notice.ok ? 'ok' : 'bad'); am.textContent = s.notice.text; am.hidden = false; }
   } catch (er) {
     msg.className = 'msg bad'; msg.textContent = 'הכניסה נכשלה. בדוק את החיבור ונסה שוב; בדפדפן ישן נסה Chrome, Edge או Safari מעודכנים.';
   } finally { btn.disabled = false; }
@@ -254,7 +256,11 @@ function show(b) {
     if (current !== b) return;
     $('#stamp').textContent = DATA[b] && DATA[b].updated ? 'עודכן: ' + fmtStamp(DATA[b].updated) : '';
     $('#frame').srcdoc = frameDoc(b);
-  }).catch(() => { if (current === b) $('#loading').textContent = 'לא הצלחתי לפתוח את הנתונים של הלוח הזה. ייתכן שהאתר עודכן ממש עכשיו: צא והיכנס שוב.'; });
+  }).catch((er) => {
+    if (current !== b) return;
+    $('#loading').textContent = /\b404\b/.test(String(er && er.message)) ? 'הלוח הזה חדש באתר – הנתונים שלו יעלו בעדכון הנתונים הבא.'
+      : 'לא הצלחתי לפתוח את הנתונים של הלוח הזה. ייתכן שהאתר עודכן ממש עכשיו: צא והיכנס שוב.';
+  });
 }
 
 function frameDoc(b) {
@@ -316,6 +322,25 @@ async function loadAdmin(s) {
   // the admin opens every board
   const me = A.users.find((u) => u.role === 'admin');
   s.admin.user = me ? me.username : null;
+}
+
+// A board added to the site (boards.json) has no key yet. Only the admin's page can make one, since only it can
+// give the key to the admin's own login: it makes a random key, adds it to the admin's entry in users.json, and
+// gives it to the agent in agent.json (RSA, like a key rotation). The agent seals the board's data with it on its next run.
+async function addMissingBoards(s) {
+  const missing = ORDER.filter((b) => BOARDS[b] && !s.keys[b]);
+  if (!missing.length) return;
+  const names = missing.map((b) => BOARDS[b].title).join(', ');
+  if (!A.token) { s.notice = {ok: false, text: 'נוספו לאתר לוחות חדשים (' + names + '), אבל כדי להפעיל אותם צריך טוקן GitHub ב"הגדרות" בניהול המשתמשים; אחר כך צא והיכנס שוב.'}; return; }
+  try {
+    for (let attempt = 0; ; attempt++) {
+      try { await commitOnce(A.users, [], missing, s); break; }
+      catch (er) { if (er.status === 422 && attempt === 0) continue; throw er; }
+    }
+    s.notice = {ok: true, text: 'הופעלו לוחות חדשים: ' + names + '. הנתונים שלהם יעלו לאתר בעדכון הנתונים הבא, ואז אפשר לתת אותם למשתמשים בניהול המשתמשים.'};
+  } catch (er) {
+    s.notice = {ok: false, text: 'לא הצלחתי להפעיל את הלוחות החדשים (' + names + '): ' + (er.status === 401 || er.status === 403 ? 'GitHub דחה את הטוקן' : (er.status || er.message)) + '. צא והיכנס שוב כדי לנסות שוב.'};
+  }
 }
 
 function boardsBox(sel, lock) {
@@ -453,14 +478,15 @@ async function commit(users, rotate, okText, msgEl, newToken) {
   } finally { btns.forEach((b) => { b.disabled = false; }); }
 }
 
-async function commitOnce(users, rotate) {
+async function commitOnce(users, rotate, add = [], sess = session) {
   const {branch} = CONFIG.repo;
   const ref = await gh('GET', '/git/ref/heads/' + branch);
   const head = ref.object.sha;
   const base = (await gh('GET', '/git/commits/' + head)).tree.sha;
-  const keys = {...session.keys};
+  const keys = {...sess.keys};
   const files = {};
-  if (rotate.length) {
+  for (const b of add) if (!keys[b]) keys[b] = rand(32);
+  if (rotate.length || add.length) {
     for (const b of [...new Set(rotate)]) {
       const box = JSON.parse(await gh('GET', '/contents/data/' + b + '.json?ref=' + head, null, true));
       const bytes = await open(keys[b], box);
@@ -468,7 +494,7 @@ async function commitOnce(users, rotate) {
       files['data/' + b + '.json'] = JSON.stringify({...box, ...(await seal(nk, bytes))});
       keys[b] = nk;
     }
-    const k64 = {}; for (const b of ORDER) if (keys[b]) k64[b] = toB64(keys[b]);
+    const k64 = {}; for (const b of Object.keys(keys)) k64[b] = toB64(keys[b]);
     files['agent.json'] = JSON.stringify({alg: 'RSA-OAEP-256', keys: await rsaSeal(CONFIG.agent_pub, te.encode(JSON.stringify(k64))), updated: new Date().toISOString()});
   }
   const pub = [];
@@ -477,16 +503,16 @@ async function commitOnce(users, rotate) {
     const kek = fromB64(u.kek), w = {};
     for (const b of (u.role === 'admin' ? ORDER : u.boards)) if (keys[b]) w[b] = await seal(kek, keys[b]);
     const entry = {id: u.id, s: u.salt, i: u.iter, n: await seal(kek, te.encode(u.name)), w};
-    if (u.role === 'admin') entry.a = await seal(kek, session.admin.ak);
+    if (u.role === 'admin') entry.a = await seal(kek, sess.admin.ak);
     pub.push(entry);
   }
   files['users.json'] = JSON.stringify({v: 1, users: pub});
-  files['admin.json'] = JSON.stringify(await seal(session.admin.ak, te.encode(JSON.stringify({users, token: A.token, updated: new Date().toISOString()}))));
+  files['admin.json'] = JSON.stringify(await seal(sess.admin.ak, te.encode(JSON.stringify({users, token: A.token, updated: new Date().toISOString()}))));
   const tree = await gh('POST', '/git/trees', {base_tree: base, tree: Object.entries(files).map(([path, content]) => ({path, mode: '100644', type: 'blob', content}))});
-  const c = await gh('POST', '/git/commits', {message: 'Portal users updated', tree: tree.sha, parents: [head]});
+  const c = await gh('POST', '/git/commits', {message: add.length ? 'Portal boards added: ' + add.join(', ') : 'Portal users updated', tree: tree.sha, parents: [head]});
   await gh('PATCH', '/git/refs/heads/' + branch, {sha: c.sha, force: false});
   // from now on this view uses the new keys and data
-  session.keys = keys;
+  sess.keys = keys;
   for (const b of rotate) { delete DATA[b]; delete plain[b]; if (files['data/' + b + '.json']) DATA[b] = JSON.parse(files['data/' + b + '.json']); }
 }
 }
